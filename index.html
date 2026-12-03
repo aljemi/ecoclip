@@ -1,500 +1,403 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <!-- Makes the page fit phone screens instead of showing a tiny desktop layout -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2e7d32">
-  <title>EcoClip</title>
-
-  <style>
-    /* ---------- Basic setup ---------- */
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EcoClip">
+<meta name="theme-color" content="#2f7d4f">
+<title>EcoClip</title>
+<style>
+  :root {
+    --bg: #f4f6f3; --card: #ffffff; --text: #1d2420; --muted: #66706a; --line: #e2e6e1;
+    --green: #2f7d4f; --green-soft: #e3f1e8;
+    --amber: #b86e00; --amber-soft: #fff1d9;
+    --red: #c0392b; --red-soft: #fde4e1;
+    --grey-soft: #eceeed;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
     :root {
-      --green: #2e7d32;
-      --green-light: #e8f5e9;
-      --orange: #ef6c00;
-      --orange-light: #fff3e0;
-      --red: #c62828;
-      --red-light: #ffebee;
-      --text: #1f2933;
-      --muted: #6b7785;
-      --border: #d9dee3;
-      --bg: #f4f6f4;
+      --bg: #121614; --card: #1c211e; --text: #e8ece9; --muted: #9aa49e; --line: #2c332f;
+      --green: #5cc185; --green-soft: #1f3529;
+      --amber: #f0a73a; --amber-soft: #3a2d17;
+      --red: #ef6f61; --red-soft: #3d1f1c;
+      --grey-soft: #262c29;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-    }
-
-    .app {
-      max-width: 480px;       /* keeps it phone-sized on a laptop screen */
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    header { text-align: center; padding: 12px 0 8px; }
-    header h1 { margin: 0; font-size: 1.8rem; color: var(--green); }
-    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
-
-    .clip-badge {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 4px 12px;
-      background: var(--green-light);
-      color: var(--green);
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      margin-top: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    }
-
-    .card h2 { margin: 0 0 12px; font-size: 1.15rem; }
-
-    /* ---------- Form ---------- */
-    label { display: block; margin-top: 14px; font-weight: 600; font-size: 0.95rem; }
-    .hint { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
-
-    input {
-      width: 100%;
-      margin-top: 6px;
-      padding: 12px;
-      font-size: 1rem;        /* 16px+ stops iPhone Safari zooming in on focus */
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus { outline: 2px solid var(--green); border-color: var(--green); }
-
-    .error { color: var(--red); font-size: 0.9rem; min-height: 1.2em; margin-top: 10px; }
-
-    /* ---------- Buttons ---------- */
-    button {
-      font-size: 1rem;
-      font-weight: 600;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--green); color: #fff; width: 100%; margin-top: 8px; }
-    .btn-secondary { background: #eef1f4; color: var(--text); }
-    .btn-danger { background: var(--red-light); color: var(--red); }
-    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
-    .btn-row button { flex: 1; }
-
-    /* ---------- Food display ---------- */
-    .food-name { font-size: 1.6rem; font-weight: 700; margin: 0; word-break: break-word; }
-    .food-expiry { color: var(--muted); margin: 4px 0 14px; }
-
-    .days-box {
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      background: var(--green-light);
-      color: var(--green);
-    }
-    .days-box .number { font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
-    .days-box .label { font-size: 0.95rem; }
-
-    /* Colour changes depending on how urgent the situation is */
-    .days-box.soon    { background: var(--orange-light); color: var(--orange); }
-    .days-box.overdue { background: var(--red-light);    color: var(--red); }
-
-    .warning {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--red-light);
-      color: var(--red);
-      font-weight: 600;
-    }
-
-    .reminder {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #f0f4f8;
-      font-size: 0.92rem;
-    }
-    .reminder strong { display: block; margin-bottom: 2px; }
-
-    .empty { color: var(--muted); }
-
-    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 20px 0; }
-
-    [hidden] { display: none !important; }  /* makes the "hidden" attribute always win */
-  </style>
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 16px; }
+  h1 { font-size: 1.5rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+  h1 .leaf { color: var(--green); }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  a { color: var(--green); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat { border-radius: 12px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 1.4rem; }
+  .stat span { font-size: .8rem; }
+  .s-ok { background: var(--green-soft); color: var(--green); }
+  .s-soon { background: var(--amber-soft); color: var(--amber); }
+  .s-exp { background: var(--red-soft); color: var(--red); }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .toolbar input { flex: 1; }
+  .clip {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--card);
+    border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 12px;
+    margin-bottom: 8px; text-decoration: none; color: inherit;
+  }
+  .clip.ok { border-left-color: var(--green); }
+  .clip.soon { border-left-color: var(--amber); }
+  .clip.expired { border-left-color: var(--red); }
+  .clip .id { font: 600 .8rem ui-monospace, Menlo, monospace; color: var(--muted); min-width: 38px; }
+  .clip .info { flex: 1; min-width: 0; }
+  .clip .food { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clip .sub { font-size: .85rem; color: var(--muted); }
+  .badge { font-size: .8rem; font-weight: 600; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge.ok { background: var(--green-soft); color: var(--green); }
+  .badge.soon { background: var(--amber-soft); color: var(--amber); }
+  .badge.expired { background: var(--red-soft); color: var(--red); }
+  .badge.empty { background: var(--grey-soft); color: var(--muted); }
+  .section-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 4px 8px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: 12px 0 4px; }
+  input, select, textarea {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  button, .btn {
+    font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer;
+    background: var(--green); color: #fff; text-decoration: none; display: inline-block; text-align: center;
+  }
+  button.secondary, .btn.secondary { background: var(--grey-soft); color: var(--text); }
+  button.danger { background: var(--red-soft); color: var(--red); }
+  button.small { padding: 6px 10px; font-size: .85rem; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .quick button { flex: 0 0 auto; }
+  .big-status { text-align: center; padding: 22px 16px; border-radius: var(--radius); margin-bottom: 12px; }
+  .big-status .days { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
+  .big-status .food { font-size: 1.3rem; font-weight: 600; margin-bottom: 4px; }
+  .detail { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .detail:last-child { border-bottom: 0; }
+  .detail span:first-child { color: var(--muted); }
+  .url { font: .8rem ui-monospace, Menlo, monospace; word-break: break-all; background: var(--bg); padding: 8px; border-radius: 8px; }
+  .empty-state { text-align: center; color: var(--muted); padding: 28px 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: .9rem;
+    opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .hint { font-size: .8rem; color: var(--muted); }
+</style>
 </head>
-
 <body>
-  <main class="app">
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   1) STORAGE LAYER
+   Everything that reads/writes data lives here. To move to Firebase or
+   Supabase later, replace only these four functions; the rest of the
+   app stays the same (they are already async for that reason).
+   ===================================================================== */
+const STORAGE_KEY = "ecoclip.clips.v1";
+let memoryFallback = {}; // used if localStorage is blocked (e.g. some private modes)
+
+function readAll() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return { ...memoryFallback };
+  }
+}
+function writeAll(all) {
+  memoryFallback = { ...all };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(all)); } catch (e) { /* stays in memory */ }
+}
+
+async function loadClips() { return readAll(); }                       // -> { C01: {...}, C02: {...} }
+async function loadClip(id) { return readAll()[id] || null; }
+async function saveClip(id, data) { const all = readAll(); all[id] = { ...data, id, updated: new Date().toISOString() }; writeAll(all); }
+async function deleteClip(id) { const all = readAll(); delete all[id]; writeAll(all); }
+
+/* =====================================================================
+   2) HELPERS
+   ===================================================================== */
+const CATEGORIES = {
+  "Pasta / Rice / Grains": 180, "Cereal / Muesli": 60, "Snacks / Chips": 14, "Cookies / Sweets": 30,
+  "Coffee / Tea": 30, "Flour / Sugar / Baking": 120, "Cheese": 14, "Cold cuts / Meat": 4,
+  "Bread": 5, "Vegetables": 5, "Frozen food": 90, "Other": 7
+};
+const DAY = 86400000;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const validId = id => /^[A-Za-z0-9_-]{1,20}$/.test(id || "");
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const parseDate = s => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fmt = s => { const d = parseDate(s); return d ? d.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" }) : "–"; };
+const addDays = (n, from = today()) => toISO(new Date(from.getTime() + n * DAY));
+
+function daysLeft(clip) {
+  if (!clip || !clip.food || !clip.expiry) return null;
+  return Math.round((parseDate(clip.expiry) - today()) / DAY);
+}
+function status(clip) {
+  const d = daysLeft(clip);
+  if (d === null) return "empty";
+  if (d < 0) return "expired";
+  if (d <= 2) return "soon";
+  return "ok";
+}
+function statusText(clip) {
+  const d = daysLeft(clip);
+  if (d === null) return "Empty";
+  if (d < 0) return `Expired ${-d}d ago`;
+  if (d === 0) return "Today";
+  if (d === 1) return "Tomorrow";
+  return `${d} days`;
+}
+function clipUrl(id) { return `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`; }
+function nextFreeId(all) { let n = 1; while (all["C" + String(n).padStart(2, "0")]) n++; return "C" + String(n).padStart(2, "0"); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast("Copied"); }
+  catch { prompt("Copy this:", text); }
+}
+const app = document.getElementById("app");
+
+/* =====================================================================
+   3) OVERVIEW PAGE  (index.html)
+   ===================================================================== */
+async function renderList(filter = "") {
+  const all = await loadClips();
+  const clips = Object.values(all);
+  const count = s => clips.filter(c => status(c) === s).length;
+
+  const q = filter.trim().toLowerCase();
+  const shown = clips.filter(c => !q || `${c.id} ${c.food || ""} ${c.category || ""} ${c.label || ""}`.toLowerCase().includes(q));
+  const inUse = shown.filter(c => c.food).sort((a, b) => daysLeft(a) - daysLeft(b));
+  const empty = shown.filter(c => !c.food).sort((a, b) => a.id.localeCompare(b.id));
+
+  const row = c => `
+    <a class="clip ${status(c)}" href="?id=${encodeURIComponent(c.id)}">
+      <div class="id">${esc(c.id)}</div>
+      <div class="info">
+        <div class="food">${c.food ? esc(c.food) : "<span style='color:var(--muted)'>Not in use</span>"}</div>
+        <div class="sub">${c.food ? `${esc(c.category || "")}${c.category ? " · " : ""}until ${fmt(c.expiry)}` : esc(c.label || "Tap to register food")}</div>
+      </div>
+      <span class="badge ${status(c)}">${statusText(c)}</span>
+    </a>`;
+
+  app.innerHTML = `
     <header>
-      <h1>🌿 EcoClip</h1>
-      <p>Smart food clipper &middot; expiry tracking</p>
-      <span class="clip-badge" id="clipBadge">Clipper: …</span>
+      <h1><span class="leaf">🍃</span>EcoClip</h1>
+      <button class="small" id="addBtn">+ Clipper</button>
     </header>
 
-    <!-- Card 1: shows the saved food (hidden when the clipper is empty) -->
-    <section class="card" id="foodCard" hidden>
-      <h2>Stored food</h2>
-      <p class="food-name" id="foodName"></p>
-      <p class="food-expiry" id="foodExpiry"></p>
+    <div class="stats">
+      <div class="stat s-exp"><b>${count("expired")}</b><span>Expired</span></div>
+      <div class="stat s-soon"><b>${count("soon")}</b><span>≤ 2 days</span></div>
+      <div class="stat s-ok"><b>${count("ok")}</b><span>OK</span></div>
+    </div>
 
-      <div class="days-box" id="daysBox">
-        <div class="number" id="daysNumber"></div>
-        <div class="label" id="daysLabel"></div>
+    ${clips.length ? `
+      <div class="toolbar"><input id="search" type="search" placeholder="Search food, ID, category…" value="${esc(filter)}"></div>
+      ${inUse.length ? `<div class="section-label">In use · sorted by expiry</div>${inUse.map(row).join("")}` : ""}
+      ${empty.length ? `<div class="section-label">Free clippers</div>${empty.map(row).join("")}` : ""}
+      ${!inUse.length && !empty.length ? `<div class="empty-state">No match for “${esc(filter)}”.</div>` : ""}
+    ` : `
+      <div class="card empty-state">
+        <div style="font-size:2rem">📎</div>
+        <p><b>No clippers yet.</b><br>Tap an EcoClip with your phone, or add one here with “+ Clipper”.</p>
+      </div>`}
+
+    <div class="section-label">Data</div>
+    <div class="card">
+      <div class="row">
+        <button class="secondary small" id="exportBtn">Export backup</button>
+        <button class="secondary small" id="importBtn">Import backup</button>
       </div>
+      <p class="hint">Data is stored only in this browser on this phone. Export a backup now and then — Safari can clear website data that hasn't been used for a while. Adding EcoClip to the Home Screen helps.</p>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>`;
 
-      <div class="warning" id="overdueWarning" hidden></div>
+  const search = document.getElementById("search");
+  if (search) {
+    search.addEventListener("input", e => {
+      const pos = e.target.selectionStart;
+      renderList(e.target.value).then(() => { const s = document.getElementById("search"); s.focus(); s.setSelectionRange(pos, pos); });
+    });
+  }
 
-      <div class="reminder" id="reminderBox">
-        <strong>Reminder status</strong>
-        <span id="reminderText"></span>
-      </div>
+  document.getElementById("addBtn").onclick = async () => {
+    const suggestion = nextFreeId(all);
+    const id = (prompt("Clipper ID (letters, numbers, - or _):", suggestion) || "").trim();
+    if (!id) return;
+    if (!validId(id)) return alert("Please use only letters, numbers, - or _ (max 20).");
+    if (all[id]) return alert(`Clipper ${id} already exists.`);
+    await saveClip(id, { label: "" });
+    location.search = "?id=" + encodeURIComponent(id);
+  };
 
-      <div class="btn-row">
-        <button class="btn-secondary" id="replaceBtn" type="button">Replace food</button>
-        <button class="btn-danger" id="clearBtn" type="button">Empty clipper</button>
-      </div>
-    </section>
+  document.getElementById("exportBtn").onclick = async () => {
+    const blob = new Blob([JSON.stringify(await loadClips(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ecoclip-backup-${toISO(new Date())}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const fileInput = document.getElementById("importFile");
+  document.getElementById("importBtn").onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0]; if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (typeof data !== "object" || Array.isArray(data)) throw new Error();
+      let n = 0;
+      for (const [id, clip] of Object.entries(data)) if (validId(id) && clip && typeof clip === "object") { await saveClip(id, clip); n++; }
+      toast(`Imported ${n} clipper${n === 1 ? "" : "s"}`);
+      renderList();
+    } catch { alert("That file isn't a valid EcoClip backup."); }
+  };
+}
 
-    <!-- Card 2: the form for entering or replacing a food record -->
-    <section class="card" id="formCard">
-      <h2 id="formTitle">Register food</h2>
-      <p class="empty" id="emptyMsg">This clipper is empty. Enter the food you just sealed.</p>
+/* =====================================================================
+   4) SINGLE CLIPPER PAGE  (index.html?id=C01  ← this URL goes on the NFC tag)
+   ===================================================================== */
+async function renderClip(id, forceEdit = false) {
+  let clip = await loadClip(id);
+  if (!clip) { await saveClip(id, { label: "" }); clip = await loadClip(id); } // first tap of a new tag registers it
 
-      <form id="foodForm" novalidate>
-        <label for="foodInput">Food name</label>
-        <input id="foodInput" type="text" maxlength="60" placeholder="e.g. Pasta" autocomplete="off">
+  const editing = forceEdit || !clip.food;
+  const backLink = `<a href="${location.pathname}" class="btn secondary small">← All clippers</a>`;
 
-        <label for="expiryInput">Expiry date</label>
-        <input id="expiryInput" type="date">
+  if (editing) {
+    const cat = clip.category || "Other";
+    app.innerHTML = `
+      <header><h1><span class="leaf">📎</span>${esc(id)}</h1>${backLink}</header>
+      <form class="card" id="form">
+        <h2>${clip.food ? "Edit food" : "What's in this clip?"}</h2>
+        <label for="food">Food</label>
+        <input id="food" required maxlength="60" placeholder="e.g. Spaghetti" value="${esc(clip.food)}">
 
-        <label for="leadInput">
-          Remind me this many days before
-          <span class="hint">(0 = on the expiry day)</span>
-        </label>
-        <input id="leadInput" type="number" min="0" max="365" step="1" value="2" inputmode="numeric">
+        <label for="category">Category</label>
+        <select id="category">${Object.keys(CATEGORIES).map(c => `<option ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
 
-        <div class="error" id="errorMsg" role="alert"></div>
+        <label for="opened">Opened on</label>
+        <input id="opened" type="date" value="${esc(clip.opened || toISO(today()))}">
 
-        <button class="btn-primary" type="submit">Save food</button>
-        <button class="btn-secondary" id="cancelBtn" type="button" style="width:100%; margin-top:8px;" hidden>Cancel</button>
-      </form>
-    </section>
+        <label for="expiry">Use by</label>
+        <input id="expiry" type="date" required value="${esc(clip.expiry || addDays(CATEGORIES[cat]))}">
+        <div class="quick">
+          ${[3, 7, 14, 30, 90].map(n => `<button type="button" class="secondary small" data-days="${n}">+${n}d</button>`).join("")}
+        </div>
+        <p class="hint">Picking a category suggests a typical shelf life after opening — always check the package.</p>
 
-    <footer>
-      Data is saved only in this browser on this phone.<br>
-      EcoClip shows reminders inside the app and does not send notifications.
-    </footer>
-  </main>
+        <label for="label">Clipper name (optional)</label>
+        <input id="label" maxlength="30" placeholder="e.g. Blue clip, Pantry" value="${esc(clip.label)}">
 
-  <script>
-    // =====================================================================
-    // EcoClip – beginner-friendly commented JavaScript
-    // =====================================================================
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" maxlength="200">${esc(clip.notes)}</textarea>
 
-    // ---------------------------------------------------------------------
-    // STEP 1: Find out which clipper this is
-    // ---------------------------------------------------------------------
-    // The NFC tag opens a link like  https://your-site/index.html?clip=CLIP-001
-    // URLSearchParams lets us read the part after the "?".
-    const params = new URLSearchParams(window.location.search);
+        <div class="row" style="margin-top:16px">
+          ${clip.food ? `<button type="button" class="secondary" id="cancel">Cancel</button>` : ""}
+          <button type="submit">Save</button>
+        </div>
+      </form>`;
 
-    // If there is no ?clip=... in the link, fall back to CLIP-001 (handy for testing).
-    // .trim() removes accidental spaces.
-    let clipId = (params.get("clip") || "").trim();
-    if (clipId === "") {
-      clipId = "CLIP-001";
-    }
-
-    // Safety: the ID comes from a URL, so keep only letters, numbers, "-" and "_",
-    // and cut it to 40 characters. This avoids odd or oversized values.
-    clipId = clipId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || "CLIP-001";
-
-    // localStorage keeps data as text, under a "key". Every clipper gets its own key,
-    // so CLIP-001 and CLIP-002 never overwrite each other.
-    const STORAGE_KEY = "ecoclip:" + clipId;
-
-    // ---------------------------------------------------------------------
-    // STEP 2: Grab the page elements we need to change
-    // ---------------------------------------------------------------------
-    // document.getElementById("x") finds the element with id="x" in the HTML.
-    const el = {
-      clipBadge: document.getElementById("clipBadge"),
-      foodCard: document.getElementById("foodCard"),
-      foodName: document.getElementById("foodName"),
-      foodExpiry: document.getElementById("foodExpiry"),
-      daysBox: document.getElementById("daysBox"),
-      daysNumber: document.getElementById("daysNumber"),
-      daysLabel: document.getElementById("daysLabel"),
-      overdueWarning: document.getElementById("overdueWarning"),
-      reminderText: document.getElementById("reminderText"),
-      replaceBtn: document.getElementById("replaceBtn"),
-      clearBtn: document.getElementById("clearBtn"),
-      formCard: document.getElementById("formCard"),
-      formTitle: document.getElementById("formTitle"),
-      emptyMsg: document.getElementById("emptyMsg"),
-      form: document.getElementById("foodForm"),
-      foodInput: document.getElementById("foodInput"),
-      expiryInput: document.getElementById("expiryInput"),
-      leadInput: document.getElementById("leadInput"),
-      errorMsg: document.getElementById("errorMsg"),
-      cancelBtn: document.getElementById("cancelBtn")
-    };
-
-    // ---------------------------------------------------------------------
-    // STEP 3: Saving and loading (localStorage)
-    // ---------------------------------------------------------------------
-    // We store ONE record per clipper, like:
-    //   { food: "Pasta", expiry: "2026-12-24", leadDays: 2 }
-    // localStorage only stores text, so we convert with JSON.stringify / JSON.parse.
-    // try/catch protects us if storage is blocked (e.g. some private browsing modes).
-
-    function loadRecord() {
-      try {
-        const text = localStorage.getItem(STORAGE_KEY);
-        if (text === null) return null;           // nothing saved yet
-        const record = JSON.parse(text);
-        // Basic check that the saved data looks right
-        if (record && record.food && record.expiry) return record;
-        return null;
-      } catch (error) {
-        return null;
-      }
-    }
-
-    function saveRecord(record) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
-        return true;
-      } catch (error) {
-        return false;                             // saving failed
-      }
-    }
-
-    function deleteRecord() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (error) {
-        // nothing to do
-      }
-    }
-
-    // ---------------------------------------------------------------------
-    // STEP 4: Date helpers
-    // ---------------------------------------------------------------------
-    // A date input gives text like "2026-12-24". If we did new Date("2026-12-24"),
-    // JavaScript would treat it as UTC midnight, which can be the wrong day in
-    // Germany. So we build the date ourselves in LOCAL time instead.
-    function parseLocalDate(dateText) {
-      const parts = dateText.split("-");          // ["2026", "12", "24"]
-      const year = Number(parts[0]);
-      const month = Number(parts[1]) - 1;         // JavaScript months start at 0
-      const day = Number(parts[2]);
-      return new Date(year, month, day);          // local midnight
-    }
-
-    // Today's date at local midnight (so the time of day doesn't matter)
-    function todayAtMidnight() {
-      const now = new Date();
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    }
-
-    // How many whole days from today until the expiry date?
-    // Positive = still in the future, 0 = today, negative = already expired.
-    function daysUntil(dateText) {
-      const MS_PER_DAY = 24 * 60 * 60 * 1000;
-      const diff = parseLocalDate(dateText) - todayAtMidnight();
-      return Math.round(diff / MS_PER_DAY);       // round fixes clock-change (DST) quirks
-    }
-
-    // Turn "2026-12-24" into a friendly, readable date
-    function formatDate(dateText) {
-      return parseLocalDate(dateText).toLocaleDateString(undefined, {
-        weekday: "short", day: "numeric", month: "short", year: "numeric"
+    const $ = s => document.getElementById(s);
+    $("category").onchange = e => { $("expiry").value = addDays(CATEGORIES[e.target.value], parseDate($("opened").value) || today()); };
+    document.querySelectorAll("[data-days]").forEach(b => b.onclick = () => {
+      $("expiry").value = addDays(Number(b.dataset.days), parseDate($("opened").value) || today());
+    });
+    if ($("cancel")) $("cancel").onclick = () => renderClip(id);
+    $("form").onsubmit = async e => {
+      e.preventDefault();
+      await saveClip(id, {
+        food: $("food").value.trim(), category: $("category").value, opened: $("opened").value,
+        expiry: $("expiry").value, label: $("label").value.trim(), notes: $("notes").value.trim()
       });
-    }
+      toast("Saved");
+      renderClip(id);
+    };
+    $("food").focus();
+    return;
+  }
 
-    // Returns "1 day" or "3 days" (handles singular/plural)
-    function plural(n) {
-      return n + (Math.abs(n) === 1 ? " day" : " days");
-    }
+  // ---- details view
+  const s = status(clip);
+  const d = daysLeft(clip);
+  app.innerHTML = `
+    <header><h1><span class="leaf">📎</span>${esc(clip.label || id)}</h1>${backLink}</header>
 
-    // ---------------------------------------------------------------------
-    // STEP 5: Update the screen
-    // ---------------------------------------------------------------------
-    // render() reads the saved record and decides what to show.
-    // We use textContent (not innerHTML) so user-typed text can never run as code.
-    function render() {
-      el.clipBadge.textContent = "Clipper: " + clipId;
+    <div class="big-status s-${s === "expired" ? "exp" : s}">
+      <div class="food">${esc(clip.food)}</div>
+      <div class="days">${d < 0 ? "Expired" : d === 0 ? "Today" : d}</div>
+      <div>${d < 0 ? `${-d} day${d === -1 ? "" : "s"} ago` : d === 0 ? "use it up today" : `day${d === 1 ? "" : "s"} left`}</div>
+    </div>
 
-      const record = loadRecord();
+    <div class="card">
+      <div class="detail"><span>Clipper ID</span><span>${esc(id)}</span></div>
+      <div class="detail"><span>Category</span><span>${esc(clip.category || "–")}</span></div>
+      <div class="detail"><span>Opened</span><span>${fmt(clip.opened)}</span></div>
+      <div class="detail"><span>Use by</span><span>${fmt(clip.expiry)}</span></div>
+      ${clip.notes ? `<div class="detail"><span>Notes</span><span>${esc(clip.notes)}</span></div>` : ""}
+    </div>
 
-      if (record === null) {
-        // No food saved -> hide the food card, show an empty form
-        el.foodCard.hidden = true;
-        showForm("new");
-        return;
-      }
+    <div class="row">
+      <button class="secondary" id="edit">Edit</button>
+      <button id="done">✓ Used up — free clip</button>
+    </div>
 
-      // A food is saved -> show the food card, hide the form
-      el.foodCard.hidden = false;
-      el.formCard.hidden = true;
+    <div class="section-label">NFC tag</div>
+    <div class="card">
+      <p class="hint" style="margin-top:0">Write this link onto the clipper's NFC tag (e.g. with the NFC Tools app):</p>
+      <div class="url">${esc(clipUrl(id))}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="secondary small" id="copyUrl">Copy link</button>
+        <button class="danger small" id="remove">Delete clipper</button>
+      </div>
+    </div>`;
 
-      el.foodName.textContent = record.food;
-      el.foodExpiry.textContent = "Expires: " + formatDate(record.expiry);
+  document.getElementById("edit").onclick = () => renderClip(id, true);
+  document.getElementById("done").onclick = async () => {
+    await saveClip(id, { label: clip.label || "" });
+    toast("Clip is free again");
+    renderClip(id);
+  };
+  document.getElementById("copyUrl").onclick = () => copy(clipUrl(id));
+  document.getElementById("remove").onclick = async () => {
+    if (!confirm(`Delete clipper ${id} and its data?`)) return;
+    await deleteClip(id);
+    location.href = location.pathname;
+  };
+}
 
-      const days = daysUntil(record.expiry);
-      const lead = Number(record.leadDays) || 0;
-
-      // Reset colours first, then apply the right one
-      el.daysBox.classList.remove("soon", "overdue");
-      el.overdueWarning.hidden = true;
-
-      if (days < 0) {
-        // ----- OVERDUE -----
-        el.daysNumber.textContent = plural(Math.abs(days));
-        el.daysLabel.textContent = "past the expiry date";
-        el.daysBox.classList.add("overdue");
-        el.overdueWarning.hidden = false;
-        el.overdueWarning.textContent =
-          "⚠️ Overdue! " + record.food + " expired " + plural(Math.abs(days)) +
-          " ago. Check it carefully before eating, or throw it away.";
-        el.reminderText.textContent =
-          "Reminder was due on " + formatDate(shiftDate(record.expiry, -lead)) + ". The food is now overdue.";
-      } else if (days === 0) {
-        // ----- EXPIRES TODAY -----
-        el.daysNumber.textContent = "Today";
-        el.daysLabel.textContent = "is the expiry date";
-        el.daysBox.classList.add("soon");
-        el.reminderText.textContent = "Reminder due now: use this food today.";
-      } else {
-        // ----- STILL OK (maybe soon) -----
-        el.daysNumber.textContent = days;
-        el.daysLabel.textContent = days === 1 ? "day remaining" : "days remaining";
-
-        if (days <= lead) {
-          // We are inside the reminder window
-          el.daysBox.classList.add("soon");
-          el.reminderText.textContent =
-            "Reminder due now: expires in " + plural(days) +
-            " (you asked to be reminded " + plural(lead) + " before).";
-        } else {
-          // Reminder is still in the future
-          const reminderDate = shiftDate(record.expiry, -lead);
-          el.reminderText.textContent =
-            "No reminder yet. It will show here from " + formatDate(reminderDate) +
-            " (" + plural(days - lead) + " from now).";
-        }
-      }
-    }
-
-    // Move a date text ("YYYY-MM-DD") forwards or backwards by some days,
-    // and return it in the same "YYYY-MM-DD" text format.
-    function shiftDate(dateText, deltaDays) {
-      const d = parseLocalDate(dateText);
-      d.setDate(d.getDate() + deltaDays);
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return d.getFullYear() + "-" + mm + "-" + dd;
-    }
-
-    // Show the form either for a brand-new record or for replacing an old one
-    function showForm(mode) {
-      el.formCard.hidden = false;
-      el.errorMsg.textContent = "";
-      el.form.reset();                            // clear all fields
-      el.leadInput.value = 2;                     // sensible default lead time
-
-      if (mode === "replace") {
-        el.formTitle.textContent = "Replace food";
-        el.emptyMsg.textContent = "Enter the new food. The old record will be overwritten.";
-        el.cancelBtn.hidden = false;              // allow backing out
-      } else {
-        el.formTitle.textContent = "Register food";
-        el.emptyMsg.textContent = "This clipper is empty. Enter the food you just sealed.";
-        el.cancelBtn.hidden = true;
-      }
-    }
-
-    // ---------------------------------------------------------------------
-    // STEP 6: React to the user's actions
-    // ---------------------------------------------------------------------
-
-    // When the form is submitted ("Save food" pressed)
-    el.form.addEventListener("submit", function (event) {
-      event.preventDefault();                     // stop the page from reloading
-
-      const food = el.foodInput.value.trim();
-      const expiry = el.expiryInput.value;        // "YYYY-MM-DD" or "" if empty
-      const leadText = el.leadInput.value.trim();
-      const leadDays = Number(leadText);
-
-      // ----- Validate the input and show a helpful message -----
-      if (food === "") {
-        el.errorMsg.textContent = "Please enter a food name.";
-        return;
-      }
-      if (expiry === "") {
-        el.errorMsg.textContent = "Please choose an expiry date.";
-        return;
-      }
-      if (leadText === "" || !Number.isInteger(leadDays) || leadDays < 0 || leadDays > 365) {
-        el.errorMsg.textContent = "Reminder days must be a whole number from 0 to 365.";
-        return;
-      }
-
-      // ----- Save (this overwrites any older record for this clipper) -----
-      const ok = saveRecord({ food: food, expiry: expiry, leadDays: leadDays });
-      if (!ok) {
-        el.errorMsg.textContent = "Could not save. Your browser may be blocking storage.";
-        return;
-      }
-      render();
-    });
-
-    // "Replace food": show an empty form (the old record stays until Save is pressed)
-    el.replaceBtn.addEventListener("click", function () {
-      el.foodCard.hidden = true;
-      showForm("replace");
-    });
-
-    // "Cancel": go back to the saved food without changing anything
-    el.cancelBtn.addEventListener("click", render);
-
-    // "Empty clipper": delete the record (asks first, so it isn't done by accident)
-    el.clearBtn.addEventListener("click", function () {
-      if (confirm("Remove the saved food from this clipper?")) {
-        deleteRecord();
-        render();
-      }
-    });
-
-    // If the page was left open in the background and the user comes back the
-    // next day, refresh the days remaining when the page becomes visible again.
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && el.formCard.hidden) render();
-    });
-
-    // ---------------------------------------------------------------------
-    // STEP 7: Start the app
-    // ---------------------------------------------------------------------
-    render();
-  </script>
+/* =====================================================================
+   5) ROUTER
+   ===================================================================== */
+const id = new URLSearchParams(location.search).get("id");
+if (id && validId(id)) renderClip(id);
+else if (id) app.innerHTML = `<div class="card empty-state">Unknown clipper link.<br><br><a href="${location.pathname}">Show all clippers</a></div>`;
+else renderList();
+</script>
 </body>
 </html>
