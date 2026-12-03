@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the page fit phone screens instead of showing a tiny desktop layout -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2e7d32">
+  <title>EcoClip</title>
+
+  <style>
+    /* ---------- Basic setup ---------- */
+    :root {
+      --green: #2e7d32;
+      --green-light: #e8f5e9;
+      --orange: #ef6c00;
+      --orange-light: #fff3e0;
+      --red: #c62828;
+      --red-light: #ffebee;
+      --text: #1f2933;
+      --muted: #6b7785;
+      --border: #d9dee3;
+      --bg: #f4f6f4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 480px;       /* keeps it phone-sized on a laptop screen */
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header { text-align: center; padding: 12px 0 8px; }
+    header h1 { margin: 0; font-size: 1.8rem; color: var(--green); }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+    .clip-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 12px;
+      background: var(--green-light);
+      color: var(--green);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+
+    /* ---------- Form ---------- */
+    label { display: block; margin-top: 14px; font-weight: 600; font-size: 0.95rem; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+
+    input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      font-size: 1rem;        /* 16px+ stops iPhone Safari zooming in on focus */
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus { outline: 2px solid var(--green); border-color: var(--green); }
+
+    .error { color: var(--red); font-size: 0.9rem; min-height: 1.2em; margin-top: 10px; }
+
+    /* ---------- Buttons ---------- */
+    button {
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--green); color: #fff; width: 100%; margin-top: 8px; }
+    .btn-secondary { background: #eef1f4; color: var(--text); }
+    .btn-danger { background: var(--red-light); color: var(--red); }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-row button { flex: 1; }
+
+    /* ---------- Food display ---------- */
+    .food-name { font-size: 1.6rem; font-weight: 700; margin: 0; word-break: break-word; }
+    .food-expiry { color: var(--muted); margin: 4px 0 14px; }
+
+    .days-box {
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: var(--green-light);
+      color: var(--green);
+    }
+    .days-box .number { font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
+    .days-box .label { font-size: 0.95rem; }
+
+    /* Colour changes depending on how urgent the situation is */
+    .days-box.soon    { background: var(--orange-light); color: var(--orange); }
+    .days-box.overdue { background: var(--red-light);    color: var(--red); }
+
+    .warning {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--red-light);
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .reminder {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f0f4f8;
+      font-size: 0.92rem;
+    }
+    .reminder strong { display: block; margin-bottom: 2px; }
+
+    .empty { color: var(--muted); }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 20px 0; }
+
+    [hidden] { display: none !important; }  /* makes the "hidden" attribute always win */
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <h1>🌿 EcoClip</h1>
+      <p>Smart food clipper &middot; expiry tracking</p>
+      <span class="clip-badge" id="clipBadge">Clipper: …</span>
+    </header>
+
+    <!-- Card 1: shows the saved food (hidden when the clipper is empty) -->
+    <section class="card" id="foodCard" hidden>
+      <h2>Stored food</h2>
+      <p class="food-name" id="foodName"></p>
+      <p class="food-expiry" id="foodExpiry"></p>
+
+      <div class="days-box" id="daysBox">
+        <div class="number" id="daysNumber"></div>
+        <div class="label" id="daysLabel"></div>
+      </div>
+
+      <div class="warning" id="overdueWarning" hidden></div>
+
+      <div class="reminder" id="reminderBox">
+        <strong>Reminder status</strong>
+        <span id="reminderText"></span>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" id="replaceBtn" type="button">Replace food</button>
+        <button class="btn-danger" id="clearBtn" type="button">Empty clipper</button>
+      </div>
+    </section>
+
+    <!-- Card 2: the form for entering or replacing a food record -->
+    <section class="card" id="formCard">
+      <h2 id="formTitle">Register food</h2>
+      <p class="empty" id="emptyMsg">This clipper is empty. Enter the food you just sealed.</p>
+
+      <form id="foodForm" novalidate>
+        <label for="foodInput">Food name</label>
+        <input id="foodInput" type="text" maxlength="60" placeholder="e.g. Pasta" autocomplete="off">
+
+        <label for="expiryInput">Expiry date</label>
+        <input id="expiryInput" type="date">
+
+        <label for="leadInput">
+          Remind me this many days before
+          <span class="hint">(0 = on the expiry day)</span>
+        </label>
+        <input id="leadInput" type="number" min="0" max="365" step="1" value="2" inputmode="numeric">
+
+        <div class="error" id="errorMsg" role="alert"></div>
+
+        <button class="btn-primary" type="submit">Save food</button>
+        <button class="btn-secondary" id="cancelBtn" type="button" style="width:100%; margin-top:8px;" hidden>Cancel</button>
+      </form>
+    </section>
+
+    <footer>
+      Data is saved only in this browser on this phone.<br>
+      EcoClip shows reminders inside the app and does not send notifications.
+    </footer>
+  </main>
+
+  <script>
+    // =====================================================================
+    // EcoClip – beginner-friendly commented JavaScript
+    // =====================================================================
+
+    // ---------------------------------------------------------------------
+    // STEP 1: Find out which clipper this is
+    // ---------------------------------------------------------------------
+    // The NFC tag opens a link like  https://your-site/index.html?clip=CLIP-001
+    // URLSearchParams lets us read the part after the "?".
+    const params = new URLSearchParams(window.location.search);
+
+    // If there is no ?clip=... in the link, fall back to CLIP-001 (handy for testing).
+    // .trim() removes accidental spaces.
+    let clipId = (params.get("clip") || "").trim();
+    if (clipId === "") {
+      clipId = "CLIP-001";
+    }
+
+    // Safety: the ID comes from a URL, so keep only letters, numbers, "-" and "_",
+    // and cut it to 40 characters. This avoids odd or oversized values.
+    clipId = clipId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || "CLIP-001";
+
+    // localStorage keeps data as text, under a "key". Every clipper gets its own key,
+    // so CLIP-001 and CLIP-002 never overwrite each other.
+    const STORAGE_KEY = "ecoclip:" + clipId;
+
+    // ---------------------------------------------------------------------
+    // STEP 2: Grab the page elements we need to change
+    // ---------------------------------------------------------------------
+    // document.getElementById("x") finds the element with id="x" in the HTML.
+    const el = {
+      clipBadge: document.getElementById("clipBadge"),
+      foodCard: document.getElementById("foodCard"),
+      foodName: document.getElementById("foodName"),
+      foodExpiry: document.getElementById("foodExpiry"),
+      daysBox: document.getElementById("daysBox"),
+      daysNumber: document.getElementById("daysNumber"),
+      daysLabel: document.getElementById("daysLabel"),
+      overdueWarning: document.getElementById("overdueWarning"),
+      reminderText: document.getElementById("reminderText"),
+      replaceBtn: document.getElementById("replaceBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      formCard: document.getElementById("formCard"),
+      formTitle: document.getElementById("formTitle"),
+      emptyMsg: document.getElementById("emptyMsg"),
+      form: document.getElementById("foodForm"),
+      foodInput: document.getElementById("foodInput"),
+      expiryInput: document.getElementById("expiryInput"),
+      leadInput: document.getElementById("leadInput"),
+      errorMsg: document.getElementById("errorMsg"),
+      cancelBtn: document.getElementById("cancelBtn")
+    };
+
+    // ---------------------------------------------------------------------
+    // STEP 3: Saving and loading (localStorage)
+    // ---------------------------------------------------------------------
+    // We store ONE record per clipper, like:
+    //   { food: "Pasta", expiry: "2026-12-24", leadDays: 2 }
+    // localStorage only stores text, so we convert with JSON.stringify / JSON.parse.
+    // try/catch protects us if storage is blocked (e.g. some private browsing modes).
+
+    function loadRecord() {
+      try {
+        const text = localStorage.getItem(STORAGE_KEY);
+        if (text === null) return null;           // nothing saved yet
+        const record = JSON.parse(text);
+        // Basic check that the saved data looks right
+        if (record && record.food && record.expiry) return record;
+        return null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveRecord(record) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+        return true;
+      } catch (error) {
+        return false;                             // saving failed
+      }
+    }
+
+    function deleteRecord() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        // nothing to do
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // STEP 4: Date helpers
+    // ---------------------------------------------------------------------
+    // A date input gives text like "2026-12-24". If we did new Date("2026-12-24"),
+    // JavaScript would treat it as UTC midnight, which can be the wrong day in
+    // Germany. So we build the date ourselves in LOCAL time instead.
+    function parseLocalDate(dateText) {
+      const parts = dateText.split("-");          // ["2026", "12", "24"]
+      const year = Number(parts[0]);
+      const month = Number(parts[1]) - 1;         // JavaScript months start at 0
+      const day = Number(parts[2]);
+      return new Date(year, month, day);          // local midnight
+    }
+
+    // Today's date at local midnight (so the time of day doesn't matter)
+    function todayAtMidnight() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    // How many whole days from today until the expiry date?
+    // Positive = still in the future, 0 = today, negative = already expired.
+    function daysUntil(dateText) {
+      const MS_PER_DAY = 24 * 60 * 60 * 1000;
+      const diff = parseLocalDate(dateText) - todayAtMidnight();
+      return Math.round(diff / MS_PER_DAY);       // round fixes clock-change (DST) quirks
+    }
+
+    // Turn "2026-12-24" into a friendly, readable date
+    function formatDate(dateText) {
+      return parseLocalDate(dateText).toLocaleDateString(undefined, {
+        weekday: "short", day: "numeric", month: "short", year: "numeric"
+      });
+    }
+
+    // Returns "1 day" or "3 days" (handles singular/plural)
+    function plural(n) {
+      return n + (Math.abs(n) === 1 ? " day" : " days");
+    }
+
+    // ---------------------------------------------------------------------
+    // STEP 5: Update the screen
+    // ---------------------------------------------------------------------
+    // render() reads the saved record and decides what to show.
+    // We use textContent (not innerHTML) so user-typed text can never run as code.
+    function render() {
+      el.clipBadge.textContent = "Clipper: " + clipId;
+
+      const record = loadRecord();
+
+      if (record === null) {
+        // No food saved -> hide the food card, show an empty form
+        el.foodCard.hidden = true;
+        showForm("new");
+        return;
+      }
+
+      // A food is saved -> show the food card, hide the form
+      el.foodCard.hidden = false;
+      el.formCard.hidden = true;
+
+      el.foodName.textContent = record.food;
+      el.foodExpiry.textContent = "Expires: " + formatDate(record.expiry);
+
+      const days = daysUntil(record.expiry);
+      const lead = Number(record.leadDays) || 0;
+
+      // Reset colours first, then apply the right one
+      el.daysBox.classList.remove("soon", "overdue");
+      el.overdueWarning.hidden = true;
+
+      if (days < 0) {
+        // ----- OVERDUE -----
+        el.daysNumber.textContent = plural(Math.abs(days));
+        el.daysLabel.textContent = "past the expiry date";
+        el.daysBox.classList.add("overdue");
+        el.overdueWarning.hidden = false;
+        el.overdueWarning.textContent =
+          "⚠️ Overdue! " + record.food + " expired " + plural(Math.abs(days)) +
+          " ago. Check it carefully before eating, or throw it away.";
+        el.reminderText.textContent =
+          "Reminder was due on " + formatDate(shiftDate(record.expiry, -lead)) + ". The food is now overdue.";
+      } else if (days === 0) {
+        // ----- EXPIRES TODAY -----
+        el.daysNumber.textContent = "Today";
+        el.daysLabel.textContent = "is the expiry date";
+        el.daysBox.classList.add("soon");
+        el.reminderText.textContent = "Reminder due now: use this food today.";
+      } else {
+        // ----- STILL OK (maybe soon) -----
+        el.daysNumber.textContent = days;
+        el.daysLabel.textContent = days === 1 ? "day remaining" : "days remaining";
+
+        if (days <= lead) {
+          // We are inside the reminder window
+          el.daysBox.classList.add("soon");
+          el.reminderText.textContent =
+            "Reminder due now: expires in " + plural(days) +
+            " (you asked to be reminded " + plural(lead) + " before).";
+        } else {
+          // Reminder is still in the future
+          const reminderDate = shiftDate(record.expiry, -lead);
+          el.reminderText.textContent =
+            "No reminder yet. It will show here from " + formatDate(reminderDate) +
+            " (" + plural(days - lead) + " from now).";
+        }
+      }
+    }
+
+    // Move a date text ("YYYY-MM-DD") forwards or backwards by some days,
+    // and return it in the same "YYYY-MM-DD" text format.
+    function shiftDate(dateText, deltaDays) {
+      const d = parseLocalDate(dateText);
+      d.setDate(d.getDate() + deltaDays);
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + mm + "-" + dd;
+    }
+
+    // Show the form either for a brand-new record or for replacing an old one
+    function showForm(mode) {
+      el.formCard.hidden = false;
+      el.errorMsg.textContent = "";
+      el.form.reset();                            // clear all fields
+      el.leadInput.value = 2;                     // sensible default lead time
+
+      if (mode === "replace") {
+        el.formTitle.textContent = "Replace food";
+        el.emptyMsg.textContent = "Enter the new food. The old record will be overwritten.";
+        el.cancelBtn.hidden = false;              // allow backing out
+      } else {
+        el.formTitle.textContent = "Register food";
+        el.emptyMsg.textContent = "This clipper is empty. Enter the food you just sealed.";
+        el.cancelBtn.hidden = true;
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // STEP 6: React to the user's actions
+    // ---------------------------------------------------------------------
+
+    // When the form is submitted ("Save food" pressed)
+    el.form.addEventListener("submit", function (event) {
+      event.preventDefault();                     // stop the page from reloading
+
+      const food = el.foodInput.value.trim();
+      const expiry = el.expiryInput.value;        // "YYYY-MM-DD" or "" if empty
+      const leadText = el.leadInput.value.trim();
+      const leadDays = Number(leadText);
+
+      // ----- Validate the input and show a helpful message -----
+      if (food === "") {
+        el.errorMsg.textContent = "Please enter a food name.";
+        return;
+      }
+      if (expiry === "") {
+        el.errorMsg.textContent = "Please choose an expiry date.";
+        return;
+      }
+      if (leadText === "" || !Number.isInteger(leadDays) || leadDays < 0 || leadDays > 365) {
+        el.errorMsg.textContent = "Reminder days must be a whole number from 0 to 365.";
+        return;
+      }
+
+      // ----- Save (this overwrites any older record for this clipper) -----
+      const ok = saveRecord({ food: food, expiry: expiry, leadDays: leadDays });
+      if (!ok) {
+        el.errorMsg.textContent = "Could not save. Your browser may be blocking storage.";
+        return;
+      }
+      render();
+    });
+
+    // "Replace food": show an empty form (the old record stays until Save is pressed)
+    el.replaceBtn.addEventListener("click", function () {
+      el.foodCard.hidden = true;
+      showForm("replace");
+    });
+
+    // "Cancel": go back to the saved food without changing anything
+    el.cancelBtn.addEventListener("click", render);
+
+    // "Empty clipper": delete the record (asks first, so it isn't done by accident)
+    el.clearBtn.addEventListener("click", function () {
+      if (confirm("Remove the saved food from this clipper?")) {
+        deleteRecord();
+        render();
+      }
+    });
+
+    // If the page was left open in the background and the user comes back the
+    // next day, refresh the days remaining when the page becomes visible again.
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && el.formCard.hidden) render();
+    });
+
+    // ---------------------------------------------------------------------
+    // STEP 7: Start the app
+    // ---------------------------------------------------------------------
+    render();
+  </script>
+</body>
+</html>
